@@ -1,6 +1,9 @@
 { lib, pkgs, ... }:
 {
-  imports = [ ./audio ];
+  imports = [
+    ./audio
+    ./kernel
+  ];
 
   options.hardware.gravity = {
     enable = lib.mkEnableOption "Gravity Linux's support for Apple Silicon Macs";
