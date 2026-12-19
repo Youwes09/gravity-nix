@@ -1,5 +1,6 @@
 pkgs: {
   inherit (pkgs)
+    asahi-va-driver-gravity
     avd-fw-gravity
     beatdropd
     gravity-audio

@@ -1,4 +1,5 @@
 final: _prev: {
+  asahi-va-driver-gravity = final.callPackage ./asahi-va-driver-gravity/package.nix { };
   avd-fw-gravity = final.callPackage ./avd-fw-gravity/package.nix { };
   beatdropd = final.callPackage ./beatdropd/package.nix { };
   gravity-audio = final.callPackage ./gravity-audio/package.nix { };
