@@ -4,5 +4,6 @@ pkgs: {
     gravity-audio
     gravity-firmware
     liblzraven
+    m1n1-gravity
     ;
 }

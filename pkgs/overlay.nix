@@ -3,4 +3,5 @@ final: _prev: {
   gravity-audio = final.callPackage ./gravity-audio/package.nix { };
   gravity-firmware = final.callPackage ./gravity-firmware/package.nix { };
   liblzraven = final.callPackage ./liblzraven/package.nix { };
+  m1n1-gravity = final.callPackage ./m1n1-gravity/package.nix { };
 }
