@@ -8,5 +8,6 @@ final: _prev: {
   gravity-remix-scripts = final.callPackage ./gravity-remix-scripts/package.nix { };
   liblzraven = final.callPackage ./liblzraven/package.nix { };
   m1n1-gravity = final.callPackage ./m1n1-gravity/package.nix { };
+  mesa-gravity = final.callPackage ./mesa-gravity/package.nix { };
   uboot-gravity = final.callPackage ./uboot-gravity/package.nix { };
 }

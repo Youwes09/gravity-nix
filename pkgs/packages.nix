@@ -9,6 +9,7 @@ pkgs: {
     gravity-remix-scripts
     liblzraven
     m1n1-gravity
+    mesa-gravity
     uboot-gravity
     ;
 }
