@@ -8,6 +8,7 @@ pkgs: {
     gravity-firmware
     gravity-remix-scripts
     liblzraven
+    linux-gravity
     m1n1-gravity
     mesa-gravity
     uboot-gravity
