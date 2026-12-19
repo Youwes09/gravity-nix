@@ -55,6 +55,17 @@
 
           audio = pkgs.testers.runNixOSTest ./tests/audio.nix;
           platform = pkgs.testers.runNixOSTest ./tests/platform.nix;
+
+          # Evaluates a whole machine without building it.
+          eval = pkgs.writeText "gravity-nix-eval" (
+            builtins.unsafeDiscardStringContext
+              (nixpkgs.lib.nixosSystem {
+                modules = [
+                  self.nixosModules.default
+                  ./tests/eval.nix
+                ];
+              }).config.system.build.toplevel.drvPath
+          );
         }
         // self.packages.${system}
       );
