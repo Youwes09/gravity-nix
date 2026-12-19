@@ -1,3 +1,7 @@
 pkgs: {
-  inherit (pkgs) gravity-firmware liblzraven;
+  inherit (pkgs)
+    beatdropd
+    gravity-firmware
+    liblzraven
+    ;
 }
