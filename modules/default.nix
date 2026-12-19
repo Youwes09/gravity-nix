@@ -4,6 +4,7 @@
     ./audio
     ./boot
     ./firmware
+    ./graphics
     ./kernel
   ];
 
