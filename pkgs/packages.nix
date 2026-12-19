@@ -5,5 +5,6 @@ pkgs: {
     gravity-firmware
     liblzraven
     m1n1-gravity
+    uboot-gravity
     ;
 }

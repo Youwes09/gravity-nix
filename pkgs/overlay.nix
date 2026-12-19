@@ -4,4 +4,5 @@ final: _prev: {
   gravity-firmware = final.callPackage ./gravity-firmware/package.nix { };
   liblzraven = final.callPackage ./liblzraven/package.nix { };
   m1n1-gravity = final.callPackage ./m1n1-gravity/package.nix { };
+  uboot-gravity = final.callPackage ./uboot-gravity/package.nix { };
 }
