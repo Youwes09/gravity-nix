@@ -6,6 +6,7 @@
     ./firmware
     ./graphics
     ./kernel
+    ./video
   ];
 
   options.hardware.gravity = {
