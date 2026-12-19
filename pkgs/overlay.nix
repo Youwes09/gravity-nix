@@ -1,6 +1,7 @@
 final: _prev: {
   beatdropd = final.callPackage ./beatdropd/package.nix { };
   gravity-audio = final.callPackage ./gravity-audio/package.nix { };
+  gravity-battery = final.callPackage ./gravity-battery/package.nix { };
   gravity-firmware = final.callPackage ./gravity-firmware/package.nix { };
   gravity-remix-scripts = final.callPackage ./gravity-remix-scripts/package.nix { };
   liblzraven = final.callPackage ./liblzraven/package.nix { };
