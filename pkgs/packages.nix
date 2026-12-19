@@ -1,1 +1,3 @@
-_pkgs: { }
+pkgs: {
+  inherit (pkgs) liblzraven;
+}
