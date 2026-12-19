@@ -1,3 +1,3 @@
 pkgs: {
-  inherit (pkgs) liblzraven;
+  inherit (pkgs) gravity-firmware liblzraven;
 }
