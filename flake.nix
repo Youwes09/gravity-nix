@@ -54,6 +54,7 @@
               '';
 
           audio = pkgs.testers.runNixOSTest ./tests/audio.nix;
+          platform = pkgs.testers.runNixOSTest ./tests/platform.nix;
         }
         // self.packages.${system}
       );
