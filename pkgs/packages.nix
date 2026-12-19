@@ -1,5 +1,6 @@
 pkgs: {
   inherit (pkgs)
+    avd-fw-gravity
     beatdropd
     gravity-audio
     gravity-battery

@@ -1,4 +1,5 @@
 final: _prev: {
+  avd-fw-gravity = final.callPackage ./avd-fw-gravity/package.nix { };
   beatdropd = final.callPackage ./beatdropd/package.nix { };
   gravity-audio = final.callPackage ./gravity-audio/package.nix { };
   gravity-battery = final.callPackage ./gravity-battery/package.nix { };
