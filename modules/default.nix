@@ -57,6 +57,10 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
+        assertion = pkgs.stdenv.hostPlatform.system == "aarch64-linux";
+        message = "hardware.gravity only supports aarch64-linux machines, not ${pkgs.stdenv.hostPlatform.system}.";
+      }
+      {
         assertion = !(config.hardware.asahi.enable or false);
         message = "gravity-nix and nixos-apple-silicon both set up the kernel, boot and firmware; import only one of them.";
       }
