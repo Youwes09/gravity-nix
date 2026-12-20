@@ -52,4 +52,13 @@ in
       description = "The package set the modules take gravity-nix's packages from.";
     };
   };
+
+  config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = !(config.hardware.asahi.enable or false);
+        message = "gravity-nix and nixos-apple-silicon both set up the kernel, boot and firmware; import only one of them.";
+      }
+    ];
+  };
 }
