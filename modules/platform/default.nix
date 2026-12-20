@@ -6,7 +6,7 @@ in
 {
   options.hardware.gravity.platform = {
     enable =
-      lib.mkEnableOption "Gravity Linux's platform quirks: power, sleep, restart and battery limit"
+      lib.mkEnableOption "Gravity Linux's platform quirks: power, sleep, restart, battery limit and touchpad defaults"
       // {
         default = config.hardware.gravity.enable;
         defaultText = lib.literalExpression "config.hardware.gravity.enable";
@@ -27,7 +27,17 @@ in
       tmpfiles.packages = [ gravity-remix-scripts ];
     };
 
-    environment.etc."sysctl.d/90-gravity-power.conf".source =
-      "${gravity-remix-scripts}/lib/sysctl.d/90-gravity-power.conf";
+    environment.etc = {
+      "sysctl.d/90-gravity-power.conf".source =
+        "${gravity-remix-scripts}/lib/sysctl.d/90-gravity-power.conf";
+
+      # Force click always works, so tapping only adds accidental clicks.
+      "xdg/kcminputrc" = lib.mkIf config.services.desktopManager.plasma6.enable {
+        text = ''
+          [Libinput][Defaults]
+          TapToClick=false
+        '';
+      };
+    };
   };
 }
