@@ -52,6 +52,8 @@
                 deadnix --fail .
                 touch $out
               '';
+
+          audio = pkgs.testers.runNixOSTest ./tests/audio.nix;
         }
         // self.packages.${system}
       );
