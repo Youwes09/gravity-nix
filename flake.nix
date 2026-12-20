@@ -34,6 +34,20 @@
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
+
+          # Evaluates a whole machine without building it.
+          evalMachine =
+            name: modules:
+            pkgs.writeText name (
+              builtins.unsafeDiscardStringContext
+                (nixpkgs.lib.nixosSystem {
+                  modules = [
+                    self.nixosModules.default
+                    ./tests/eval.nix
+                  ]
+                  ++ modules;
+                }).config.system.build.toplevel.drvPath
+            );
         in
         {
           lint =
@@ -56,16 +70,10 @@
           audio = pkgs.testers.runNixOSTest ./tests/audio.nix;
           platform = pkgs.testers.runNixOSTest ./tests/platform.nix;
 
-          # Evaluates a whole machine without building it.
-          eval = pkgs.writeText "gravity-nix-eval" (
-            builtins.unsafeDiscardStringContext
-              (nixpkgs.lib.nixosSystem {
-                modules = [
-                  self.nixosModules.default
-                  ./tests/eval.nix
-                ];
-              }).config.system.build.toplevel.drvPath
-          );
+          eval = evalMachine "gravity-nix-eval" [ ];
+          eval-cross = evalMachine "gravity-nix-eval-cross" [
+            { hardware.gravity.pkgsSystem = "x86_64-linux"; }
+          ];
         }
         // self.packages.${system}
       );
