@@ -74,7 +74,7 @@ in
   options.gravity.image = {
     flake = lib.mkOption {
       type = lib.types.str;
-      default = "github:Youwes09/gravity-nix";
+      default = "github:Youwes09/gravity-nix/release-26.11";
       description = "The flake the installed system's /etc/nixos/flake.nix takes gravity-nix from.";
     };
 

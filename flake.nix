@@ -2,7 +2,7 @@
   description = "Unofficial NixOS support for Gravity Linux on Apple Silicon Macs";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-compat.url = "github:nix-community/flake-compat";
   };
 
