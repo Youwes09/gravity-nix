@@ -5,6 +5,8 @@
     ./plasma-setup.nix
   ];
 
+  gravity.image.module = "image-kde";
+
   services = {
     displayManager.sddm = {
       enable = true;

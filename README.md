@@ -36,7 +36,7 @@ The rest of Gravity's desktop support is enabled separately:
 
 Every bootloader install also writes m1n1, the device trees and U-Boot to `m1n1/boot.bin` on the ESP. Gravity Linux writes the same file when it updates its kernel. systemd-boot and GRUB install themselves as `EFI/BOOT/BOOTAA64.EFI`, which replaces Gravity's GRUB as the default; Gravity Linux can be kept in the systemd-boot menu with an entry for `/EFI/fedora/grubaa64.efi`.
 
-`nixosModules.image` is a base system for an image the Gravity installer can install: it mounts the ESP the installer creates and a btrfs root labelled `nixos`, and grows the root on first boot. `nixosModules.image-kde` adds Gravity's KDE edition, with Plasma Setup creating the first account. `nix build .#nixosConfigurations.gravity-kde.config.system.build.gravityPackage` builds the installer package: a zip of the files for the ESP under `esp/`, and `root.img` for a partition the installer may grow.
+`nixosModules.image` is a base system for an image the Gravity installer can install: it mounts the ESP the installer creates and a btrfs root labelled `nixos`, and grows the root on first boot. `nixosModules.image-kde` adds Gravity's KDE edition, with Plasma Setup creating the first account. `nix build .#nixosConfigurations.gravity-kde.config.system.build.gravityPackage` builds the installer package: a zip of the files for the ESP under `esp/`, and `root.img` for a partition the installer may grow. The installed system rebuilds from `/etc/nixos/flake.nix`, which takes gravity-nix from this repository.
 
 `main` follows nixos-unstable. Users of NixOS stable should use the `release-YY.MM` branch for their release.
 

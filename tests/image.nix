@@ -82,6 +82,10 @@
       with subtest("the root grows into its partition"):
           machine.succeed('test "$(btrfs filesystem show --raw / | awk \'/devid/ { print $4 }\')" = "$(lsblk -bndo SIZE /dev/disk/by-label/nixos)"')
 
+      with subtest("the system can be rebuilt from /etc/nixos"):
+          machine.succeed("nix-instantiate --parse /etc/nixos/flake.nix")
+          machine.succeed("grep -q 'stateVersion = \"${nodes.machine.system.stateVersion}\"' /etc/nixos/configuration.nix")
+
       with subtest("the first bootloader install replaces the image's entry"):
           machine.succeed("/run/current-system/bin/switch-to-configuration boot")
           machine.succeed("test ! -e /boot/loader/entries/nixos-image.conf")

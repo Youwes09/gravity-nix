@@ -23,6 +23,30 @@ let
     options init=${toplevel}/init ${toString config.boot.kernelParams}
   '';
 
+  flake = pkgs.writeText "flake.nix" ''
+    {
+      inputs.gravity-nix.url = "${cfg.flake}";
+
+      outputs =
+        { gravity-nix, ... }:
+        {
+          nixosConfigurations.${config.networking.hostName} = gravity-nix.inputs.nixpkgs.lib.nixosSystem {
+            modules = [
+              gravity-nix.nixosModules.${cfg.module}
+              ./configuration.nix
+            ];
+          };
+        };
+    }
+  '';
+
+  configuration = pkgs.writeText "configuration.nix" ''
+    { ... }:
+    {
+      system.stateVersion = "${config.system.stateVersion}";
+    }
+  '';
+
   esp = pkgs.linkFarm "esp" (
     lib.mapAttrsToList (name: path: { inherit name path; }) (
       {
@@ -40,6 +64,18 @@ in
   imports = [ "${modulesPath}/image/repart.nix" ];
 
   options.gravity.image = {
+    flake = lib.mkOption {
+      type = lib.types.str;
+      default = "github:Youwes09/gravity-nix";
+      description = "The flake the installed system's /etc/nixos/flake.nix takes gravity-nix from.";
+    };
+
+    module = lib.mkOption {
+      type = lib.types.str;
+      default = "image";
+      description = "The gravity-nix NixOS module the installed system is built from.";
+    };
+
     esp = lib.mkOption {
       type = lib.types.attrsOf lib.types.path;
       default = { };
@@ -56,6 +92,8 @@ in
         storePaths = [ toplevel ];
         contents = {
           ${registration}.source = "${pkgs.closureInfo { rootPaths = [ toplevel ]; }}/registration";
+          "/etc/nixos/flake.nix".source = flake;
+          "/etc/nixos/configuration.nix".source = configuration;
         };
         repartConfig = {
           Type = "root";
@@ -66,6 +104,11 @@ in
         };
       };
     };
+
+    nix.settings.experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
 
     systemd.services.gravity-image-register = {
       description = "Register the image's Nix store";
