@@ -81,6 +81,7 @@
           audio = pkgs.testers.runNixOSTest ./tests/audio.nix;
           platform = pkgs.testers.runNixOSTest ./tests/platform.nix;
           plasma-setup = pkgs.testers.runNixOSTest ./tests/plasma-setup.nix;
+          image = pkgs.testers.runNixOSTest ./tests/image.nix;
 
           eval = evalMachine "gravity-nix-eval" (testMachine [ ]);
           eval-cross = evalMachine "gravity-nix-eval-cross" (testMachine [
@@ -90,6 +91,9 @@
             nixpkgs.lib.nixosSystem { modules = [ self.nixosModules.image ]; }
           );
           eval-image-kde = evalMachine "gravity-nix-eval-image-kde" self.nixosConfigurations.gravity-kde;
+          eval-package-kde = pkgs.writeText "gravity-nix-eval-package-kde" (
+            builtins.unsafeDiscardStringContext self.nixosConfigurations.gravity-kde.config.system.build.gravityPackage.drvPath
+          );
         }
         // self.packages.${system}
       );

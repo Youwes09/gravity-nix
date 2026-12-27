@@ -1,12 +1,17 @@
 # A system for the Gravity installer's catalog: it boots from the partitions the
 # installer creates and grows into the space it is given.
-{ lib, ... }:
+{ config, lib, ... }:
 {
-  imports = [ ../modules ];
+  imports = [
+    ../modules
+    ./package.nix
+  ];
 
   nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
 
   hardware.gravity.enable = true;
+
+  gravity.image.esp."m1n1/boot.bin" = config.system.build.m1n1;
 
   boot.loader.systemd-boot = {
     enable = true;
