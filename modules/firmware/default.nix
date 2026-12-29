@@ -62,6 +62,7 @@ in
         };
     })
 
+    # Adapted from nixos-apple-silicon's peripheral-firmware module.
     (lib.mkIf cfg.loadFromEsp {
       boot.initrd = {
         availableKernelModules = [

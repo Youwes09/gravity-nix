@@ -8,7 +8,7 @@ Only the 13-inch MacBook Air (M4, J713) has been tested.
 
 ## Usage
 
-There is no installer yet. NixOS has to be installed next to an existing Gravity Linux install and use its EFI system partition, mounted at `/boot`, with systemd-boot, GRUB or Limine.
+NixOS is not in the Gravity installer's catalog yet. To install by hand, put NixOS next to an existing Gravity Linux install and use its EFI system partition, mounted at `/boot`, with systemd-boot, GRUB or Limine.
 
 Add the flake input:
 
@@ -47,6 +47,6 @@ This cannot be combined with [nixos-apple-silicon](https://github.com/nix-commun
 This is a repackaging of work done by others, mainly:
 * [Gravity Linux](https://github.com/GravityLinux)'s kernel, Graviton bootloader, U-Boot patches, Mesa, beatdropd, firmware tools, x86 support and Steam launcher
 * [Asahi Linux](https://asahilinux.org)'s m1n1, kernel, U-Boot and Mesa work, which Gravity Linux builds on
-* [nixos-apple-silicon](https://github.com/nix-community/nixos-apple-silicon), whose structure this repository follows
+* [nixos-apple-silicon](https://github.com/nix-community/nixos-apple-silicon), whose structure, package-set options and initrd firmware loading this repository adapts
 
-The Nix code in this repository is licensed under the MIT license as included in the [LICENSE](LICENSE) file. `pkgs/mesa-gravity/opencl.patch` and `pkgs/mesa-gravity/update-wraps.py` are adapted from nixpkgs (MIT, Copyright (c) 2003-2026 Eelco Dolstra and the Nixpkgs/NixOS contributors), and the initrd firmware loader is based on dracut-gravity's `load-gravity-firmware.sh` (MIT, Copyright The Asahi Linux Contributors). The software that Nix builds is covered by its own licenses.
+The Nix code in this repository is licensed under the MIT license as included in the [LICENSE](LICENSE) file. `pkgs/mesa-gravity/opencl.patch` and `pkgs/mesa-gravity/update-wraps.py` are adapted from nixpkgs (MIT, Copyright (c) 2003-2026 Eelco Dolstra and the Nixpkgs/NixOS contributors), as is the image's first-boot store registration from nixpkgs' SD image module. The initrd firmware loading is adapted from nixos-apple-silicon's `peripheral-firmware` module (MIT, Copyright (c) 2021 Thomas Watson) and dracut-gravity's `load-gravity-firmware.sh` (MIT, Copyright The Asahi Linux Contributors). The software that Nix builds is covered by its own licenses.
