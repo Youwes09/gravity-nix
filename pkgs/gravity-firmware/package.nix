@@ -17,14 +17,14 @@
 
 python3Packages.buildPythonApplication {
   pname = "gravity-firmware";
-  version = "0.1-unstable-2026-12-19";
+  version = "0.1-unstable-2026-12-24";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "GravityLinux";
     repo = "scripts";
-    rev = "b34d5aed4d627e311142d194c9a8bd48bb8a7954";
-    hash = "sha256-sdk1kAtfy5hlurDYAxIOWqFjw0WLKTuLQOT1BQ3Dwyw=";
+    rev = "6263e4a3ba32e341e64256d3ad3523743fcd2066";
+    hash = "sha256-SWJyUWUMVWR1OFQZUJ+2nCSpggAAVB1VYs/kUDaO548=";
   };
 
   postPatch = ''
