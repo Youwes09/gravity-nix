@@ -4,6 +4,7 @@ pkgs: {
     avd-fw-gravity
     beatdropd
     fex-emu-rootfs-fedora
+    graviton
     gravity-audio
     gravity-battery
     gravity-firmware
@@ -12,7 +13,6 @@ pkgs: {
     gravity-x86
     liblzraven
     linux-gravity
-    m1n1-gravity
     mesa-fex-guest
     mesa-gravity
     steam-gravity

@@ -11,11 +11,15 @@
 
   hardware.gravity.enable = true;
 
-  gravity.image.esp."m1n1/boot.bin" = config.system.build.m1n1;
+  # The installer's catalog still chainloads m1n1/boot.bin.
+  gravity.image.esp = {
+    "graviton/boot.bin" = config.system.build.graviton;
+    "m1n1/boot.bin" = config.system.build.graviton;
+  };
 
   boot.loader.systemd-boot = {
     enable = true;
-    # The ESP also holds m1n1, vendorfw/ and the installer's gravity/.
+    # The ESP also holds Graviton, vendorfw/ and the installer's gravity/.
     configurationLimit = lib.mkDefault 5;
   };
 

@@ -8,15 +8,15 @@ let
   cfg = config.hardware.gravity.boot;
   inherit (config.boot.kernelPackages) kernel;
 
-  # update-m1n1 from GravityLinux/scripts.
+  # update-graviton from GravityLinux/scripts.
   bootBin =
-    pkgs.runCommand "m1n1-boot.bin"
+    pkgs.runCommand "graviton-boot.bin"
       {
-        options = lib.concatLines cfg.m1n1Options;
+        options = lib.concatLines cfg.gravitonOptions;
         passAsFile = [ "options" ];
       }
       ''
-        cat ${cfg.m1n1}/lib/m1n1/m1n1.bin \
+        cat ${cfg.graviton}/lib/graviton/graviton.bin \
           ${kernel}/dtbs/apple/t6*.dtb \
           ${kernel}/dtbs/apple/t81*.dtb > $out
         gzip -nc ${cfg.uboot}/u-boot-nodtb.bin >> $out
@@ -27,8 +27,9 @@ let
     [ "$(${pkgs.coreutils}/bin/tr -d '\0' < /proc/device-tree/chosen/gravity,efi-system-partition)" = "$1" ]
   '';
 
-  # update-m1n1 keeps the previous boot.bin as boot.bin.old when it changes.
-  installBootBin = pkgs.writeShellScript "install-m1n1-boot.bin" ''
+  # update-graviton keeps the previous boot.bin as boot.bin.old when it changes,
+  # and keeps m1n1/boot.bin current for installs whose stage 1 still loads it.
+  installBootBin = pkgs.writeShellScript "install-graviton-boot.bin" ''
     set -eu
     PATH=${
       lib.makeBinPath [
@@ -36,43 +37,62 @@ let
         pkgs.diffutils
       ]
     }
-    target=${lib.escapeShellArg config.boot.loader.efi.efiSysMountPoint}/m1n1/boot.bin
-    mkdir -p "$(dirname "$target")"
-    cp ${bootBin} "$target.new"
-    if [ -e "$target" ] && ! cmp -s "$target" "$target.new"; then
-      cp --preserve=timestamps -f "$target" "$target.old"
+    esp=${lib.escapeShellArg config.boot.loader.efi.efiSysMountPoint}
+
+    install_target() {
+      mkdir -p "$(dirname "$1")"
+      cp ${bootBin} "$1.new"
+      if [ -e "$1" ] && ! cmp -s "$1" "$1.new"; then
+        cp --preserve=timestamps -f "$1" "$1.old"
+      fi
+      mv -f "$1.new" "$1"
+    }
+
+    install_target "$esp/graviton/boot.bin"
+    if [ -d "$esp/m1n1" ]; then
+      install_target "$esp/m1n1/boot.bin"
     fi
-    mv -f "$target.new" "$target"
   '';
 in
 {
+  imports = [
+    (lib.mkRenamedOptionModule
+      [ "hardware" "gravity" "boot" "m1n1" ]
+      [ "hardware" "gravity" "boot" "graviton" ]
+    )
+    (lib.mkRenamedOptionModule
+      [ "hardware" "gravity" "boot" "m1n1Options" ]
+      [ "hardware" "gravity" "boot" "gravitonOptions" ]
+    )
+  ];
+
   options.hardware.gravity.boot = {
-    enable = lib.mkEnableOption "installing m1n1 and U-Boot as m1n1/boot.bin on the ESP" // {
+    enable = lib.mkEnableOption "installing Graviton and U-Boot as graviton/boot.bin on the ESP" // {
       default = config.hardware.gravity.enable;
       defaultText = lib.literalExpression "config.hardware.gravity.enable";
     };
 
-    m1n1 = lib.mkOption {
+    graviton = lib.mkOption {
       type = lib.types.package;
-      default = config.hardware.gravity.packages.m1n1-gravity;
-      defaultText = lib.literalExpression "config.hardware.gravity.packages.m1n1-gravity";
-      description = "The m1n1 stage 2 build to install.";
+      default = config.hardware.gravity.packages.graviton;
+      defaultText = lib.literalExpression "config.hardware.gravity.packages.graviton";
+      description = "The Graviton stage 2 build to install.";
     };
 
     uboot = lib.mkOption {
       type = lib.types.package;
       default = config.hardware.gravity.packages.uboot-gravity;
       defaultText = lib.literalExpression "config.hardware.gravity.packages.uboot-gravity";
-      description = "The U-Boot build m1n1 loads.";
+      description = "The U-Boot build Graviton loads.";
     };
 
-    m1n1Options = lib.mkOption {
+    gravitonOptions = lib.mkOption {
       type = lib.types.listOf (lib.types.strMatching "(chosen\\..*|display|mitigations)=.*");
       default = [ ];
       example = [ "display=2560x1600" ];
       description = ''
-        Lines appended to boot.bin for m1n1 to read, as in Gravity's
-        /etc/m1n1.conf: `chosen.*=`, `display=` and `mitigations=` settings.
+        Lines appended to boot.bin for Graviton to read, as in Gravity's
+        /etc/graviton.conf: `chosen.*=`, `display=` and `mitigations=` settings.
       '';
     };
   };
@@ -84,7 +104,7 @@ in
           config.boot.loader.systemd-boot.enable
           || config.boot.loader.grub.enable
           || config.boot.loader.limine.enable;
-        message = "hardware.gravity.boot installs m1n1/boot.bin from the systemd-boot, GRUB or Limine install hook; enable one of them.";
+        message = "hardware.gravity.boot installs graviton/boot.bin from the systemd-boot, GRUB or Limine install hook; enable one of them.";
       }
     ];
 
@@ -98,11 +118,11 @@ in
       grub.efiInstallAsRemovable = lib.mkDefault true;
     };
 
-    # The installer names the ESP after the OS, so only m1n1's partition UUID finds it.
+    # The installer names the ESP after the OS, so only Graviton's partition UUID finds it.
     services.udev.extraRules = ''
       SUBSYSTEM=="block", ENV{ID_PART_ENTRY_UUID}=="?*", PROGRAM="${isBootEsp} $env{ID_PART_ENTRY_UUID}", SYMLINK+="disk/gravity-esp"
     '';
 
-    system.build.m1n1 = bootBin;
+    system.build.graviton = bootBin;
   };
 }

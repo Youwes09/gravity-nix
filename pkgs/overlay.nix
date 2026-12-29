@@ -3,6 +3,7 @@ final: prev: {
   avd-fw-gravity = final.callPackage ./avd-fw-gravity/package.nix { };
   beatdropd = final.callPackage ./beatdropd/package.nix { };
   fex-emu-rootfs-fedora = final.callPackage ./fex-emu-rootfs-fedora/package.nix { };
+  graviton = final.callPackage ./graviton/package.nix { };
   gravity-audio = final.callPackage ./gravity-audio/package.nix { };
   gravity-battery = final.callPackage ./gravity-battery/package.nix { };
   gravity-firmware = final.callPackage ./gravity-firmware/package.nix { };
@@ -17,7 +18,6 @@ final: prev: {
     ];
   };
   linuxPackages_gravity = prev.linuxPackagesFor final.linux-gravity;
-  m1n1-gravity = final.callPackage ./m1n1-gravity/package.nix { };
   mesa-fex-guest = final.callPackage ./mesa-fex-guest/package.nix { };
   mesa-gravity = final.callPackage ./mesa-gravity/package.nix { };
   # Imported rather than called, which would replace the override of nixpkgs'

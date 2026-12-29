@@ -34,7 +34,7 @@ The rest of Gravity's desktop support is enabled separately:
 * `services.flatpak.enable` also adds Gravity's Mesa to Flatpak runtimes.
 * `hardware.gravity.widevine.enable` sets up Widevine in Firefox. `widevine-cdm` is unfree and has to be allowed. Chromium takes it with `chromium.override { enableWideVine = true; }`.
 
-Every bootloader install also writes m1n1, the device trees and U-Boot to `m1n1/boot.bin` on the ESP. Gravity Linux writes the same file when it updates its kernel. systemd-boot and GRUB install themselves as `EFI/BOOT/BOOTAA64.EFI`, which replaces Gravity's GRUB as the default; Gravity Linux can be kept in the systemd-boot menu with an entry for `/EFI/fedora/grubaa64.efi`.
+Every bootloader install also writes Graviton, Gravity's fork of m1n1, with the device trees and U-Boot to `graviton/boot.bin` on the ESP, and to `m1n1/boot.bin` if an older install still boots from it. Gravity Linux writes the same files when it updates its kernel. systemd-boot and GRUB install themselves as `EFI/BOOT/BOOTAA64.EFI`, which replaces Gravity's GRUB as the default; Gravity Linux can be kept in the systemd-boot menu with an entry for `/EFI/fedora/grubaa64.efi`.
 
 `nixosModules.image` is a base system for an image the Gravity installer can install: it mounts the ESP the installer creates and a btrfs root labelled `nixos`, and grows the root on first boot. `nixosModules.image-kde` adds Gravity's KDE edition, with Plasma Setup creating the first account. `nix build .#nixosConfigurations.gravity-kde.config.system.build.gravityPackage` builds the installer package: a zip of the files for the ESP under `esp/`, and `root.img` for a partition the installer may grow. The installed system rebuilds from `/etc/nixos/flake.nix`, which takes gravity-nix from this repository.
 
@@ -45,7 +45,7 @@ This cannot be combined with [nixos-apple-silicon](https://github.com/nix-commun
 ## Credits
 
 This is a repackaging of work done by others, mainly:
-* [Gravity Linux](https://github.com/GravityLinux)'s kernel, m1n1, U-Boot patches, Mesa, beatdropd, firmware tools, x86 support and Steam launcher
+* [Gravity Linux](https://github.com/GravityLinux)'s kernel, Graviton bootloader, U-Boot patches, Mesa, beatdropd, firmware tools, x86 support and Steam launcher
 * [Asahi Linux](https://asahilinux.org)'s m1n1, kernel, U-Boot and Mesa work, which Gravity Linux builds on
 * [nixos-apple-silicon](https://github.com/nix-community/nixos-apple-silicon), whose structure this repository follows
 
