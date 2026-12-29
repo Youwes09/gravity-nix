@@ -10,9 +10,9 @@ let
   packages = fetchFromGitHub {
     owner = "GravityLinux";
     repo = "packages";
-    rev = "1dffad9b7bd75fe755b2afbd3cd996c2f698b619";
+    rev = "83d2086ce5ce11affe7091d3e05f1adb1fd43646";
     sparseCheckout = [ "kernel" ];
-    hash = "sha256-X6765HyfvXvLsgj6AcQkWgzJV2lR5iNFy/zD7sQ8VEw=";
+    hash = "sha256-L4xJla7lQHraGfGkmrNX5wfwSCcht7f9BcrKIxV6gJA=";
   };
 
   exportPatches =
@@ -32,8 +32,8 @@ buildLinux (
   args
   // {
     pname = "linux-gravity";
-    version = "7.3.0";
-    modDirVersion = "7.3.0";
+    version = "7.3.9";
+    modDirVersion = "7.3.9";
     extraMeta = {
       branch = "7.3";
       description = "Linux kernel with Gravity Linux's Apple Silicon support";
@@ -46,8 +46,8 @@ buildLinux (
     src = fetchFromGitHub {
       owner = "GravityLinux";
       repo = "linux";
-      rev = "1ebf7621b8b1de5fe4494f13ef849e18679cbf36";
-      hash = "sha256-Iygyl4Z2jLlWoSUt0J6WM/ceDx14nWtpSY3WofU5SqA=";
+      rev = "9ba2164915869911ebb353790532c44a8629eaab";
+      hash = "sha256-t+j8tgZdRxY1N57K4Zn8XIrQJRItpn2KALxhdOez2t4=";
     };
 
     kernelPatches = exportPatches ++ kernelPatches;
@@ -100,6 +100,7 @@ buildLinux (
       SND_SOC_TAS2764 = yes;
 
       PHY_APPLE_ATC = yes;
+      PHY_APPLE_CIO4 = yes;
       RESET_APPLE_CIO = yes;
       TYPEC = yes;
       TYPEC_SN201202X = yes;
@@ -120,7 +121,6 @@ buildLinux (
       APPLE_PMP_REPORT = yes;
       APPLE_RTKIT = yes;
       APPLE_RTKIT_HELPER = yes;
-      APPLE_SEP = module;
       APPLE_SIO = yes;
       APPLE_WATCHDOG = yes;
       ARM_APPLE_CPUIDLE = yes;
@@ -144,6 +144,7 @@ buildLinux (
       PINCTRL_APPLE_GPIO = yes;
       PWM_APPLE = yes;
       RESET_APPLE_SMC = yes;
+      RPMSG_APPLE_SEP = module;
       RTC_DRV_MACSMC = yes;
       RUST_APPLE_MAILBOX = yes;
       SENSORS_MACSMC_HWMON = module;
