@@ -49,7 +49,9 @@ in
       defaultText = lib.literalMD "gravity-nix's packages, built with `pkgs`, or cross-compiled on `pkgsSystem`";
       example = lib.literalExpression ''
         (import "''${gravity-nix}/pkgs/scope.nix" pkgs).overrideScope (final: prev: {
-          beatdropd = prev.beatdropd.overrideAttrs { src = ./beatdropd; };
+          mesa-gravity = prev.mesa-gravity.overrideAttrs (old: {
+            patches = old.patches ++ [ ./mesa.patch ];
+          });
         })
       '';
       description = "The package set the modules take gravity-nix's packages from.";
