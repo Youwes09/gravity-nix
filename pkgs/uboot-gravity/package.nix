@@ -7,9 +7,9 @@ let
   packages = fetchFromGitHub {
     owner = "GravityLinux";
     repo = "packages";
-    rev = "1dffad9b7bd75fe755b2afbd3cd996c2f698b619";
+    rev = "83d2086ce5ce11affe7091d3e05f1adb1fd43646";
     sparseCheckout = [ "uboot-tools" ];
-    hash = "sha256-wAtbypgtd1BfBu2/Fx+mZyS+eEzuM7cqVVoqAeiGOio=";
+    hash = "sha256-iUGuBEEX9Rolzpv5pv8muzdhnP46cP0dJ9z0BBvggvg=";
   };
 
   local = name: "${packages}/uboot-tools/${name}.patch";
@@ -91,6 +91,11 @@ buildUBoot {
     (local "gravity-m4-mtp-live-handoff")
     (local "gravity-m4-radio-calibration")
     (local "gravity-m5-soc-and-sartv4")
+    (local "gravity-455dbffd219")
+    (local "gravity-9bf05b96a0f")
+    (local "gravity-403f4e21570")
+    (local "gravity-d4566045873")
+    (local "gravity-727205387a0")
   ];
 
   defconfig = "apple_m1_defconfig";
