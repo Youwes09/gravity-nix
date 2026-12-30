@@ -8,6 +8,10 @@ let
   cfg = config.hardware.gravity.boot;
   inherit (config.boot.kernelPackages) kernel;
 
+  # Gravity's ESP is 500 MB, and each generation in the boot menu can add an
+  # uncompressed kernel and an initrd to it when it is also /boot.
+  generations = lib.mkIf (config.boot.loader.efi.efiSysMountPoint == "/boot") (lib.mkDefault 3);
+
   # update-graviton from GravityLinux/scripts.
   bootBin =
     pkgs.runCommand "graviton-boot.bin"
@@ -109,13 +113,22 @@ in
     ];
 
     boot.loader = {
-      grub.extraInstallCommands = "${installBootBin}";
-      systemd-boot.extraInstallCommands = "${installBootBin}";
-      limine.extraInstallCommands = "${installBootBin}";
+      systemd-boot = {
+        extraInstallCommands = "${installBootBin}";
+        configurationLimit = generations;
+      };
+      grub = {
+        extraInstallCommands = "${installBootBin}";
+        configurationLimit = generations;
+        efiInstallAsRemovable = lib.mkDefault true;
+      };
+      limine = {
+        extraInstallCommands = "${installBootBin}";
+        maxGenerations = generations;
+      };
 
       # U-Boot has no persistent EFI variables.
       efi.canTouchEfiVariables = lib.mkForce false;
-      grub.efiInstallAsRemovable = lib.mkDefault true;
     };
 
     # The installer names the ESP after the OS, so only Graviton's partition UUID finds it.

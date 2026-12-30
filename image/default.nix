@@ -17,11 +17,7 @@
     "m1n1/boot.bin" = config.system.build.graviton;
   };
 
-  boot.loader.systemd-boot = {
-    enable = true;
-    # The ESP also holds Graviton, vendorfw/ and the installer's gravity/.
-    configurationLimit = lib.mkDefault 5;
-  };
+  boot.loader.systemd-boot.enable = true;
 
   fileSystems = {
     "/" = {
