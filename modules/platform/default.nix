@@ -33,7 +33,7 @@ in
 
       # Force click always works, so tapping only adds accidental clicks.
       "xdg/kcminputrc" = lib.mkIf config.services.desktopManager.plasma6.enable {
-        text = ''
+        text = lib.mkDefault ''
           [Libinput][Defaults]
           TapToClick=false
         '';
