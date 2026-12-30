@@ -42,6 +42,14 @@ Every bootloader install also writes Graviton, Gravity's fork of m1n1, with the 
 
 This cannot be combined with [nixos-apple-silicon](https://github.com/nix-community/nixos-apple-silicon), which supports the M1 and M2 Macs.
 
+## Updating and recovery
+
+An installed image updates with `sudo nix flake update --flake /etc/nixos` followed by `sudo nixos-rebuild switch`.
+
+When a bootloader install changes Graviton, the one it replaced is kept as `boot.bin.old` next to `boot.bin`. If the Mac no longer reaches the boot menu after an update, hold the power button to open Startup Options and start macOS. Then mount NixOS's ESP with `sudo diskutil mount` (`diskutil list` shows it), and copy `graviton/boot.bin.old` over `graviton/boot.bin` with `cp -X`, and the same in `m1n1/` if it exists.
+
+An older generation picked in the boot menu starts with the newest Graviton and device trees. If its kernel needs its own, run `sudo /run/current-system/bin/switch-to-configuration boot` in it, which also makes it the default, and reboot.
+
 ## Credits
 
 This is a repackaging of work done by others, mainly:
