@@ -10,8 +10,16 @@
       system.switch.enable = true;
 
       boot.loader = {
-        systemd-boot.enable = true;
-        efi.canTouchEfiVariables = false;
+        grub = {
+          enable = true;
+          device = "nodev";
+          efiSupport = true;
+          efiInstallAsRemovable = true;
+        };
+        efi = {
+          canTouchEfiVariables = false;
+          efiSysMountPoint = "/boot/efi";
+        };
       };
 
       virtualisation = {
@@ -25,6 +33,10 @@
             options = [ "x-systemd.growfs" ];
           };
           "/boot" = {
+            device = "/dev/disk/by-label/nixos-boot";
+            fsType = "ext4";
+          };
+          "/boot/efi" = {
             device = "/dev/disk/by-label/ESP";
             fsType = "vfat";
           };
@@ -49,18 +61,21 @@
           ''
             unzip -q ${nodes.machine.system.build.gravityPackage}
             esp=$((256 * 1024 * 1024))
+            boot=$(stat -c %s boot.img)
             root=$(($(stat -c %s root.img) + 512 * 1024 * 1024))
-            truncate -s $((esp + root + 2 * 1024 * 1024)) $out
+            truncate -s $((esp + boot + root + 2 * 1024 * 1024)) $out
             sfdisk $out <<EOF
             label: gpt
             start=2048, size=$((esp / 512)), type=U
+            size=$((boot / 512)), type=L
             size=$((root / 512)), type=L
             EOF
             truncate -s $esp esp.img
             mkfs.vfat -n ESP esp.img
             mcopy -si esp.img esp/* ::
             dd if=esp.img of=$out bs=1M seek=1 conv=notrunc
-            dd if=root.img of=$out bs=1M seek=$((1 + esp / 1024 / 1024)) conv=notrunc
+            dd if=boot.img of=$out bs=1M seek=$((1 + esp / 1024 / 1024)) conv=notrunc,sparse
+            dd if=root.img of=$out bs=1M seek=$((1 + (esp + boot) / 1024 / 1024)) conv=notrunc
           '';
     in
     ''
@@ -86,14 +101,22 @@
           machine.succeed("nix-instantiate --parse /etc/nixos/flake.nix")
           machine.succeed("grep -q 'stateVersion = \"${nodes.machine.system.stateVersion}\"' /etc/nixos/configuration.nix")
 
-      with subtest("the first bootloader install replaces the image's entry"):
+      with subtest("the first bootloader install replaces the image's GRUB and kernel"):
+          machine.succeed("grep -q 'BOOT_IMAGE=/kernels/image-kernel ' /proc/cmdline")
+          machine.succeed("cp /boot/efi/EFI/BOOT/BOOTX64.EFI /boot/image-grub.efi")
           machine.succeed("/run/current-system/bin/switch-to-configuration boot")
-          machine.succeed("test ! -e /boot/loader/entries/nixos-image.conf")
-          machine.succeed("test ! -e /boot/EFI/nixos/image-kernel.efi")
-          machine.succeed("ls /boot/loader/entries/nixos-*.conf")
+          machine.succeed("test ! -e /boot/kernels/image-kernel")
+          machine.succeed("test -e /boot/grub/state")
           machine.shutdown()
           machine.start()
           machine.wait_for_unit("multi-user.target")
-          machine.succeed("bootctl status | grep -E 'Current Entry: nixos-[0-9a-f]{64}'")
+          machine.succeed("grep -qE 'BOOT_IMAGE=[^ ]*/kernels/[0-9a-z]{32}-' /proc/cmdline")
+
+      with subtest("the image's GRUB boots NixOS's menu if grub-install never ran"):
+          machine.succeed("mv /boot/image-grub.efi /boot/efi/EFI/BOOT/BOOTX64.EFI")
+          machine.shutdown()
+          machine.start()
+          machine.wait_for_unit("multi-user.target")
+          machine.succeed("grep -qE 'BOOT_IMAGE=[^ ]*/kernels/[0-9a-z]{32}-' /proc/cmdline")
     '';
 }

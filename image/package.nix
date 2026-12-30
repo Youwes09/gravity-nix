@@ -1,5 +1,5 @@
-# The zip the Gravity installer downloads: the files it copies to the ESP, and a
-# root image it writes to the partition it grows.
+# The zip the Gravity installer downloads: the files it copies to the ESP, and the
+# boot and root images it writes to its partitions.
 {
   config,
   lib,
@@ -11,16 +11,28 @@ let
   cfg = config.gravity.image;
   inherit (pkgs.stdenv.hostPlatform) efiArch;
   inherit (config.system.build) toplevel;
-  systemd-boot = "${config.systemd.package}/lib/systemd/boot/efi/systemd-boot${efiArch}.efi";
+  inherit (pkgs.grub2_efi) grubTarget;
   registration = "/nix-path-registration";
+  bootLabel = "nixos-boot";
 
-  # systemd-boot's installer deletes nixos-* entries and EFI/nixos/ files of no
-  # generation, so the first rebuild replaces these.
-  entry = pkgs.writeText "nixos-image.conf" ''
-    title ${config.system.nixos.distroName}
-    linux /EFI/nixos/image-kernel.efi
-    initrd /EFI/nixos/image-initrd.efi
-    options init=${toplevel}/init ${toString config.boot.kernelParams}
+  # NixOS's GRUB installer replaces EFI/BOOT and deletes kernels/ files of no
+  # generation, so the first rebuild replaces these. It deletes them first, so
+  # NixOS's menu is used as soon as it exists.
+  grubConfig = pkgs.writeText "grub.cfg" ''
+    insmod part_gpt
+    insmod ext2
+    search --no-floppy --label ${bootLabel} --set=root
+    if [ -f /grub/grub.cfg ]; then
+      configfile /grub/grub.cfg
+    fi
+    linux /kernels/image-kernel init=${toplevel}/init ${toString config.boot.kernelParams}
+    initrd /kernels/image-initrd
+    boot
+  '';
+
+  grub = pkgs.runCommand "grub-image" { nativeBuildInputs = [ pkgs.buildPackages.grub2_efi ]; } ''
+    grub-mkstandalone -O ${grubTarget} -d ${pkgs.grub2_efi}/lib/grub/${grubTarget} \
+      --locales= --fonts= --themes= -o $out "boot/grub/grub.cfg=${grubConfig}"
   '';
 
   flake = pkgs.writeText "flake.nix" ''
@@ -50,11 +62,7 @@ let
   esp = pkgs.linkFarm "esp" (
     lib.mapAttrsToList (name: path: { inherit name path; }) (
       {
-        "EFI/BOOT/BOOT${lib.toUpper efiArch}.EFI" = systemd-boot;
-        "EFI/systemd/systemd-boot${efiArch}.efi" = systemd-boot;
-        "EFI/nixos/image-kernel.efi" = "${toplevel}/kernel";
-        "EFI/nixos/image-initrd.efi" = "${toplevel}/initrd";
-        "loader/entries/nixos-image.conf" = entry;
+        "EFI/BOOT/BOOT${lib.toUpper efiArch}.EFI" = grub;
       }
       // cfg.esp
     )
@@ -88,19 +96,35 @@ in
       enable = true;
       name = "gravity";
       split = true;
-      partitions.root = {
-        storePaths = [ toplevel ];
-        contents = {
-          ${registration}.source = "${pkgs.closureInfo { rootPaths = [ toplevel ]; }}/registration";
-          "/etc/nixos/flake.nix".source = flake;
-          "/etc/nixos/configuration.nix".source = configuration;
+      partitions = {
+        boot = {
+          contents = {
+            "/kernels/image-kernel".source = "${toplevel}/kernel";
+            "/kernels/image-initrd".source = "${toplevel}/initrd";
+          };
+          repartConfig = {
+            Type = "linux-generic";
+            Format = "ext4";
+            Label = bootLabel;
+            SizeMinBytes = "1G";
+            SizeMaxBytes = "1G";
+            SplitName = "boot";
+          };
         };
-        repartConfig = {
-          Type = "root";
-          Format = "btrfs";
-          Label = "nixos";
-          Minimize = "guess";
-          SplitName = "root";
+        root = {
+          storePaths = [ toplevel ];
+          contents = {
+            ${registration}.source = "${pkgs.closureInfo { rootPaths = [ toplevel ]; }}/registration";
+            "/etc/nixos/flake.nix".source = flake;
+            "/etc/nixos/configuration.nix".source = configuration;
+          };
+          repartConfig = {
+            Type = "root";
+            Format = "btrfs";
+            Label = "nixos";
+            Minimize = "guess";
+            SplitName = "root";
+          };
         };
       };
     };
@@ -142,13 +166,15 @@ in
       pkgs.runCommand "${config.image.baseName}.zip" { nativeBuildInputs = [ pkgs.buildPackages.zip ]; }
         ''
           ln -s ${esp} esp
-          ln -s ${config.system.build.image}/${config.image.baseName}.root.raw root.img
-          size=$(stat -L -c %s root.img)
-          if [ $((size % 4096)) -ne 0 ]; then
-            echo "root.img is $size bytes, not a multiple of 4 KiB" >&2
-            exit 1
-          fi
-          zip -r $out esp root.img
+          for part in boot root; do
+            ln -s ${config.system.build.image}/${config.image.baseName}.$part.raw $part.img
+            size=$(stat -L -c %s $part.img)
+            if [ $((size % 4096)) -ne 0 ]; then
+              echo "$part.img is $size bytes, not a multiple of 4 KiB" >&2
+              exit 1
+            fi
+          done
+          zip -r $out esp boot.img root.img
         '';
   };
 }

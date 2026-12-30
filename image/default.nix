@@ -17,7 +17,16 @@
     "m1n1/boot.bin" = config.system.build.graviton;
   };
 
-  boot.loader.systemd-boot.enable = true;
+  # As in Gravity's editions, GRUB on the ESP boots kernels from a 1 GB /boot.
+  boot.loader = {
+    grub = {
+      enable = true;
+      device = "nodev";
+      efiSupport = true;
+      configurationLimit = lib.mkDefault 8;
+    };
+    efi.efiSysMountPoint = "/boot/efi";
+  };
 
   fileSystems = {
     "/" = {
@@ -29,6 +38,10 @@
       ];
     };
     "/boot" = {
+      device = "/dev/disk/by-label/nixos-boot";
+      fsType = "ext4";
+    };
+    "/boot/efi" = {
       device = "/dev/disk/gravity-esp";
       fsType = "vfat";
       options = [ "umask=0077" ];
